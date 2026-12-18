@@ -6,10 +6,31 @@
     <title>Unity Web Player | Из барки в церковь</title>
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
     <link rel="stylesheet" href="TemplateData/style.css">
+	<style>
+  #build-format {
+    position: absolute;
+    left: 10px;
+    bottom: 46px;
+    color: rgba(200, 200, 200, 0.3);
+    font-family: sans-serif;
+    font-size: 10px;
+    pointer-events: none;
+    z-index: 10;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+  }
+
+  .unity-mobile #build-format {
+    bottom: 8px;
+  }
+</style>
   </head>
   <body>
     <div id="unity-container" class="unity-desktop">
       <canvas id="unity-canvas" width=960 height=600 tabindex="-1"></canvas>
+	  
+	  <div id="build-format" 
+  "></div>
+  
       <div id="unity-loading-bar">
         <div id="unity-logo"></div>
         <div id="unity-progress-bar-empty">
@@ -24,7 +45,7 @@
       </div>
     </div>
     <script>
-      var canvas = document.querySelector("#unity-canvas");
+      //var canvas = document.querySelector("#unity-canvas");
 
       // Shows a temporary message banner/ribbon for a few seconds, or
       // a permanent error message on top of the canvas if type=='error'.
@@ -51,7 +72,44 @@
         updateBannerVisibility();
       }
 
-      var buildUrl = "Build";
+      //var buildUrl = "Build";
+	  
+	  
+	  const canvas = document.querySelector("#unity-canvas");
+	const gl = canvas.getContext("webgl2") ||
+			   canvas.getContext("webgl");
+
+	let buildUrl = "Build/DXT";
+
+	if (gl) {
+		const supportsDXT =
+			!!gl.getExtension("WEBGL_compressed_texture_s3tc");
+
+		const supportsASTC =
+			!!gl.getExtension("WEBGL_compressed_texture_astc");
+
+
+		if (supportsASTC) 
+		{
+			buildUrl = "Build/ASTC";
+		} 
+		else if (supportsDXT) 
+		{
+			buildUrl = "Build/DXT";
+		} 
+		else 
+		{
+			buildUrl = "Build/DXT";
+		}
+	}
+	
+	const buildFormatName = buildUrl.endsWith("ASTC") ? "ASTC" : "DXT";
+const formatLabel = document.getElementById("build-format");
+if (formatLabel) {
+  formatLabel.textContent = buildFormatName;
+}
+	  
+	  
       var loaderUrl = buildUrl + "/FromBargeToChurch.loader.js";
       var config = {
         arguments: [],
@@ -62,7 +120,6 @@
         companyName: "DefaultCompany",
         productName: "Из барки в церковь",
         productVersion: "v1.4.9",
-		devicePixelRatio: 1.5,
         showBanner: unityShowBanner,
         // errorHandler: function(err, url, line) {
         //    alert("error " + err + " occurred at line " + line);
